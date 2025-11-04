@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Banking Insights</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0f172a;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      backdrop-filter: blur(12px);
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 20px;
+      padding: 40px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 20px;
+      font-size: 1rem;
+      background: #1e293b;
+      color: #fff;
+    }
+
+    select:focus {
+      outline: 2px solid #6366f1;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #4f46e5;
+    }
+
+    button:disabled {
+      background: #888;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 20px;
+      text-align: left;
+      color: #f1f5f9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏦 Smart Banking Insights</h1>
+
+    <!-- Dropdown for Customer ID -->
+    <select id="customerId">
+      <option value="">Select Customer ID</option>
+      <option value="cust_01">cust_01</option>
+      <option value="cust_02">cust_02</option>
+      <option value="cust_03">cust_03</option>
+      <option value="cust_04">cust_04</option>
+      <option value="cust_05">cust_05</option>
+      <option value="cust_06">cust_06</option>
+      <option value="cust_07">cust_07</option>
+      <option value="cust_08">cust_08</option>
+      <option value="cust_09">cust_09</option>
+      <option value="cust_10">cust_10</option>
+    </select>
+
+    <button id="predictBtn" onclick="predict()">Predict CLV & Credit Risk</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function predict() {
+      const customerId = document.getElementById("customerId").value;
+      const button = document.getElementById("predictBtn");
+      const resultDiv = document.getElementById("result");
+
+      if (!customerId) {
+        alert("Please select a Customer ID");
+        return;
+      }
+
+      // Show loader on button
+      button.disabled = true;
+      button.innerText = "Loading...";
+
+      try {
+        const res = await fetch(`http://localhost:5000/predict/${customerId}`);
+        const data = await res.json();
+
+        if (data.error) {
+          resultDiv.innerHTML = `<p>${data.error}</p>`;
+        } else {
+          resultDiv.innerHTML = `
+            <h3>Prediction Result:</h3>
+            <p>Customer ID: ${data.customer_id}</p>
+            <p>CLV: ${Number(data.ltv).toFixed(2)}</p>
+            <p>Credit Risk: ${data.credit_risk_percent}% risk</p>
+          `;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = `<p>Error: ${err.message}</p>`;
+      } finally {
+        // Restore button
+        button.disabled = false;
+        button.innerText = "Predict CLV & Credit Risk";
+      }
+    }
+  </script>
+</body>
+</html>
